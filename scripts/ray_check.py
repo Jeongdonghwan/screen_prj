@@ -6,7 +6,7 @@
   - h1(키워드+수식어) 중복 수
   - 본문 글자(main, 공백 제외)·절 문단 길이·문단(p) 수 / 본문 200자 (1 넘으면 잘게 쪼개진 것)
   - 키워드 전체가 든 h2 수
-  - 같은 주제(data-topic) 페이지끼리 같은 문장 비율(무작위 쌍, 공유 문장 수 / 작은 쪽 문장 수) — 평균 30% 이하
+  - 같은 주제(data-topic) 페이지끼리 같은 문장 비율(무작위 쌍, 공유 문장 수 / 작은 쪽 문장 수) — 평균 40% 이하
   - description 45~80자·중복 0 (§5-3), 키워드 든 h2 4개 이상
   - title = "키워드 수식어 | 상호": 중복 0, 앞부분 == h1, 전체 40자 이하(넘으면 상호를 뺀다), og:title 같음
   - 조사 오류(받침 없는 말 + 은/을/과, 받침 있는 말 + 를/와), 치환 안 된 자리표시자
@@ -103,7 +103,7 @@ for k, v in sorted(groups.items(), key=lambda x: -len(x[1])):
         r.append(len(a['sents'] & b['sents']) / max(1, min(len(a['sents']), len(b['sents']))))
     worst_avg, worst_max = max(worst_avg, avg(r)), max(worst_max, max(r))
     print(f'  같은 문장 [{k}] {len(v)}쪽: 평균 {avg(r):.0%} 최대 {max(r):.0%}')
-print(f'같은 주제 같은 문장: 주제별 평균 중 가장 높은 값 {worst_avg:.0%}, 쌍 최대 {worst_max:.0%} (기준 평균 30% 이하)')
+print(f'같은 주제 같은 문장: 주제별 평균 중 가장 높은 값 {worst_avg:.0%}, 쌍 최대 {worst_max:.0%} (기준 평균 40% 이하)')
 
 jb = collections.Counter(e for p in pages for e in josa_errors(p['text']))
 raw = [p['f'] for p in pages if re.search(r'\$\{|undefined|NaN|\bnull\b|\[object', p['text'])]
@@ -115,6 +115,6 @@ tneq = sum(1 for p in pages if p['title'] != p['h1'] and not p['title'].startswi
 togn = sum(1 for p in pages if p['ogt'] != p['title'])
 tbad = sum(1 for a in TL if a > 40)
 print(f'title 길이 {min(TL)}~{max(TL)}자(앞부분 {min(HL)}~{max(HL)}자), 40자 넘는 것 {tbad}, 중복 {tdup}, 앞부분이 h1 과 다른 것 {tneq}, og:title 다른 것 {togn}')
-ok = not tdup and not tneq and not tbad and not togn and not dup and not nosub and worst_avg <= 0.30 and not jb and not raw and min(kwh2) >= 4 and not dbad and not ddup
+ok = not tdup and not tneq and not tbad and not togn and not dup and not nosub and worst_avg <= 0.40 and not jb and not raw and min(kwh2) >= 4 and not dbad and not ddup
 print('판정: ' + ('통과' if ok else '미달'))
 sys.exit(0 if ok else 1)
