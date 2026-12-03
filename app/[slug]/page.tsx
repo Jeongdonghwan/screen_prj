@@ -11,7 +11,8 @@ import { Actions, FixedLinks, HeroFrame, IconArrow, JsonLd } from '../../compone
 import { heroPhoto } from '../../lib/photos';
 
 export const dynamicParams = false;
-export function generateStaticParams() { return [...OPEN_PAGES, ...TOPICS].map((p) => ({ slug: p.slug })); }
+// WEBBLOG=1(서브도메인 블로그 빌드)은 키워드 페이지를 쓰지 않는다 — 빈 목록은 export 가 거부하므로 1개만 만들고 webblog_out.py 가 지운다
+export function generateStaticParams() { return [...OPEN_PAGES, ...TOPICS].slice(0, process.env.WEBBLOG ? 1 : undefined).map((p) => ({ slug: p.slug })); }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const tp = getTopic(params.slug);
