@@ -51,6 +51,20 @@ def main(out, main_url, blog_url):
     open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + '\n'.join(f'<url><loc>{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in urls) + '\n</urlset>\n')
+    # 대시보드용 .ops.json — 써 둔 글 수, 앞으로 나갈 날짜별 글 수, 아직 글로 안 쓴 키워드 수(data/webblog-queue.json 이 있을 때)
+    import datetime, glob, json
+    proj = os.path.dirname(os.path.abspath(out)); today = os.environ.get('BUILD_DATE') or (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).date().isoformat()
+    posts = [f for f in glob.glob(os.path.join(proj, 'content', 'webblog', '*.md')) if not os.path.basename(f).startswith('_')]
+    sched = {}
+    for f in posts:
+        m = re.search(r'(?m)^date:\s*(\d{4}-\d\d-\d\d)', open(f, encoding='utf-8').read(800))
+        if m and m.group(1) > today: sched[m.group(1)] = sched.get(m.group(1), 0) + 1
+    o = {'total_posts': len(posts), 'schedule': [{'date': k, 'posts': v} for k, v in sorted(sched.items())]}
+    qf = os.path.join(proj, 'data', 'webblog-queue.json')
+    if os.path.exists(qf):
+        done = {re.sub(r'[\s-]+', '', os.path.basename(f)[:-3]) for f in glob.glob(os.path.join(proj, 'content', 'webblog', '*.md'))}
+        o['queue_left'] = sum(1 for x in json.load(open(qf, encoding='utf-8')) if not x.get('track', '').startswith('제외') and re.sub(r'\s+', '', x['keyword']) not in done)
+    json.dump(o, open(os.path.join(out, '.ops.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'webblog_out: 글 {len(urls) - 1}편, 사이트맵 {len(urls)}개 주소, 본 도메인 링크 → {main_url}')
 
 
