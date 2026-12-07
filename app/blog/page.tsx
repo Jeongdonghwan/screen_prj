@@ -5,8 +5,8 @@ import { breadcrumbJsonLd, itemListJsonLd, ogImages } from '../../lib/jsonld';
 import { Actions, IconArrow, JsonLd } from '../../components/Common';
 import { BRAND } from '../../lib/site';
 
-const TITLE = `방충망 궁금한 것들 | ${BRAND}`;
-const DESC = '일반망·촘촘망·미세망 차이, 현관·롤방충망 고르는 법, 모헤어와 망 교체 시점, 찢어진 망 보수와 실측 방법까지 방충망을 바꾸기 전에 알아둘 것을 질문별로 정리합니다.';
+const TITLE = process.env.WEBBLOG ? '수원·용인·화성·평택·대전 방충망교체·미세방충망·롤방충망 | 방충망시공' : `방충망 궁금한 것들 | ${BRAND}`;
+const DESC = process.env.WEBBLOG ? '수원·용인·화성·평택·대전·청주·세종·천안·아산 방충망교체·미세방충망·롤방충망·현관방충망 전체 글. 망 종류와 시공 범위, 방충망시공' : '일반망·촘촘망·미세망 차이, 현관·롤방충망 고르는 법, 모헤어와 망 교체 시점, 찢어진 망 보수와 실측 방법까지 방충망을 바꾸기 전에 알아둘 것을 질문별로 정리합니다.';
 export const metadata: Metadata = {
   title: TITLE, description: DESC,
   alternates: { canonical: '/blog/', types: { 'application/rss+xml': '/rss.xml' } },
