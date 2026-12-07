@@ -4,8 +4,8 @@ import { cityHubs, pagePath } from '../lib/data';
 import { getPosts, postPath, postEncodedPath } from '../lib/blog';
 import { BRAND, CONTACT } from '../lib/site';
 
-const BLOG_HOME_TITLE = `${BRAND} 블로그 | 방충망 궁금한 것들`;
-const BLOG_HOME_DESC = `${BRAND}이 쓰는 방충망 블로그입니다. 망 종류 차이, 현관·롤방충망 고르는 법, 교체 시점과 실측 방법을 질문별로 정리합니다.`;
+const BLOG_HOME_TITLE = '대전·청주·세종·천안·아산 방충망·방충망 교체·롤방충망 | 방충망시공';
+const BLOG_HOME_DESC = '대전·청주·세종·천안·아산·수원·용인·화성·평택 방충망·방충망 교체·롤방충망·현관방충망·미세방충망·방충망시공·방충망수리. 실측 시공, 방충망시공';
 // WEBBLOG=1(서브도메인 블로그) 빌드면 블로그 홈 메타, 아니면 본 사이트 메타 그대로
 export const metadata: Metadata = process.env.WEBBLOG ? {
   title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC,
