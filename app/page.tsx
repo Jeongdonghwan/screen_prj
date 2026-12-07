@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cityHubs, pagePath } from '../lib/data';
-import { getPosts, postPath } from '../lib/blog';
+import { getPosts, postPath, postEncodedPath } from '../lib/blog';
 import { BRAND, CONTACT } from '../lib/site';
 
-export const metadata: Metadata = { alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } }, openGraph: { type: 'website', siteName: BRAND, locale: 'ko_KR', url: '/', images: ogImages('home', BRAND) } };
+const BLOG_HOME_TITLE = `${BRAND} 블로그 | 방충망 궁금한 것들`;
+const BLOG_HOME_DESC = `${BRAND}이 쓰는 방충망 블로그입니다. 망 종류 차이, 현관·롤방충망 고르는 법, 교체 시점과 실측 방법을 질문별로 정리합니다.`;
+// WEBBLOG=1(서브도메인 블로그) 빌드면 블로그 홈 메타, 아니면 본 사이트 메타 그대로
+export const metadata: Metadata = process.env.WEBBLOG ? {
+  title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC,
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
+  openGraph: { type: 'website', siteName: BRAND, locale: 'ko_KR', title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC, url: '/', images: ogImages('blog', '방충망 궁금한 것들') },
+  twitter: { card: 'summary_large_image', title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC, images: ogImages('blog', '방충망 궁금한 것들') },
+} : { alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } }, openGraph: { type: 'website', siteName: BRAND, locale: 'ko_KR', url: '/', images: ogImages('home', BRAND) } };
 import { faqJsonLd, itemListJsonLd, ogImages } from '../lib/jsonld';
 import { Actions, FixedLinks, HeroFrame, IconArrow, Img, JsonLd, MeshCompare, PhotoFig, PhotoRail, SectionHead } from '../components/Common';
 import { HOME_HERO, MESH_PHOTO, ROOM_PHOTO, railPhotos } from '../lib/photos';
@@ -29,7 +37,48 @@ const FAQ = [
   { q: '상담은 어떻게 하나요?', a: `전화 ${CONTACT.phone} 또는 문자 ${CONTACT.sms}로 창 사진을 보내주세요.` },
 ];
 
+// WEBBLOG=1 빌드: 메인 첫 화면 + 바로 아래 최근 글. webblog_out.py 가 data-webblog-home 이 있는 index.html 만 남긴다
+function BlogHome() {
+  const posts = getPosts();
+  return (
+    <main data-webblog-home>
+      <JsonLd data={itemListJsonLd(posts.map((p) => ({ kw: p.title, slug: p.slug, path: postEncodedPath(p) })))} />
+      <section className="hero hero-home">
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <h1 className="hero-title"><span><i>{BRAND} 블로그,</i></span><span><i>방충망 궁금한 것들</i></span></h1>
+            <p className="hero-lead">{BRAND}은 방충망 실측·시공·교체를 합니다. 망 종류, 교체 시점, 실측과 보수처럼 상담 때 자주 듣는 질문에 글로 답합니다.</p>
+            <Actions />
+          </div>
+          <HeroFrame p={HOME_HERO} alt={`${HOME_HERO.scene} — 방충망 시공 참고 이미지`} />
+        </div>
+        <div className="wrap">
+          <dl className="hero-specs">
+            <div><dt>망 종류</dt><dd>일반 · 촘촘 · 미세</dd></div>
+            <div><dt>형태</dt><dd>창문 · 롤 · 현관</dd></div>
+            <div><dt>서비스</dt><dd>실측 · 시공 · 교체</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
+          <ul className="post-list">
+            {posts.slice(0, 20).map((p) => (
+              <li key={p.slug} data-reveal>
+                <Link href={postPath(p)}><time dateTime={p.publishedAt}>{p.publishedAt}</time><strong>{p.title}</strong><span>{p.description}</span></Link>
+              </li>
+            ))}
+          </ul>
+          <p data-reveal><Link href="/blog/" className="more">전체 글 보기 <IconArrow /></Link></p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 export default function Home() {
+  if (process.env.WEBBLOG) return <BlogHome />;
   const hubs = cityHubs();
   const posts = getPosts().slice(0, 6);
   return (
