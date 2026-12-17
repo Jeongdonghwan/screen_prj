@@ -16,6 +16,7 @@ export const metadata: Metadata = process.env.WEBBLOG ? {
 import { faqJsonLd, itemListJsonLd, ogImages } from '../lib/jsonld';
 import { Actions, FixedLinks, HeroFrame, IconArrow, Img, JsonLd, MeshCompare, PhotoFig, PhotoRail, SectionHead } from '../components/Common';
 import { HOME_HERO, MESH_PHOTO, ROOM_PHOTO, railPhotos } from '../lib/photos';
+import HomeMoreLinks from '../components/HomeMoreLinks';
 
 const STEPS = [
   { t: '사진 상담', d: '창 사진과 대략적인 크기를 보내주세요.' },
@@ -181,6 +182,8 @@ export default function Home() {
           <div className="faq">{FAQ.map((f) => <details key={f.q} data-reveal><summary>{f.q}<i /></summary><p>{f.a}</p></details>)}</div>
         </div>
       </section>
+
+      <HomeMoreLinks />
 
       <section className="closing">
         <div className="wrap" data-reveal>
